@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Packager bump. Nothing changes in game.
+
 ## 1.0.0
 
 - First release. Shows who in your group can get everyone back up after a wipe. In combat, click a name to Divine Intervention them.
