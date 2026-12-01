@@ -15,7 +15,6 @@ local ICON = "Interface\\Icons\\Spell_Nature_TimeStop"
 local TRIM = { 0.07, 0.93, 0.07, 0.93 }
 
 local function notPaladin() return not WI.isPaladin end
-local function withDaylight() return ns.Daylight.Places() end
 
 -- The whole options table, which AceConfig turns into both the options page
 -- and the /wi commands. Each entry's key is also its /wi command name
@@ -75,21 +74,19 @@ function WI:GetOptions()
                     scale = { type = "range", order = 5, min = 0.6, max = 1.6, step = 0.05, isPercent = true, name = L["Size"] },
                 },
             },
-            -- Where it sits: Daylight UI's mover, or dragging by the title.
+            -- Where it sits: shift-drag moves it.
             place = {
                 type = "group", inline = true, order = 20, name = L["Place"],
                 disabled = notPaladin,
                 args = {
-                    daylight = { type = "description", order = 1, name = L["Move it with Daylight UI: /dui unlock."],
-                        hidden = function() return not withDaylight() end, cmdHidden = true },
-                    locked = { type = "toggle", order = 2, name = L["Lock it"],
-                        desc = L["When unlocked, drag the list by its title."],
-                        hidden = withDaylight,
+                    locked = { type = "toggle", order = 1, name = L["Lock it"],
+                        desc = L["When unlocked, shift-drag the list to move it."],
                         set = function(_, v) self.db.profile.locked = v end },
-                    reset = { type = "execute", order = 3, name = L["Back to the middle"],
-                        hidden = withDaylight,
+                    reset = { type = "execute", order = 2, name = L["Back to the middle"],
                         func = function()
-                            self.db.profile.spot = nil
+                            -- Back to the defaults: AceDB fills them in again.
+                            local window = self.db.profile.window
+                            window.point, window.x, window.y = nil, nil, nil
                             ns.Panel.Place()
                         end },
                 },

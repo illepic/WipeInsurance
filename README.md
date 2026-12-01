@@ -32,6 +32,8 @@ If your pick is out of range the cast just fails, so click another name.
 
 Gear icon on the list, `/wi`, or **Esc > Options > AddOns > WipeInsurance**.
 
+**Shift-drag** the list to move it (there's a **Lock it** option if you keep bumping it).
+
 - **Show it:** in a group, only in dungeons and raids, or never (the key still works).
 - **Names:** how many to show.
 - **Grows:** down, or up for a list sitting near the bottom of your screen.
@@ -60,12 +62,10 @@ People randomly die and wander out of range while it runs. Chat prints the order
 
 ## Daylight UI
 
-With [Daylight UI](https://daylightui.com), the list picks up its look: window, font, colors, icons. Move it with `/dui unlock`. Turn off Daylight's Skins module and it goes back to its own look.
-
-Without Daylight UI, drag it by the title.
+With [Daylight UI](https://daylightui.com), the list picks up its look: window, font, colors, icons. Turn off Daylight's Skins module and it goes back to its own look.
 
 ## Licence
 
 Copyright (C) 2026 Garreth Stonecrash. GPL-3.0-or-later. See [LICENSE](LICENSE).
 
-Uses [Ace3](https://github.com/WoWUIDev/Ace3) (see `Libs\Ace3-LICENSE.txt`).
+Uses [Ace3](https://github.com/WoWUIDev/Ace3) (see `Libs\Ace3-LICENSE.txt`) and [LibWindow-1.1](https://www.wowace.com/projects/libwindow-1-1) (public domain).

@@ -1,9 +1,9 @@
 -- Daylight UI, when it's loaded. If it isn't, this file does nothing and the
--- list keeps its own look, dragged by its title.
+-- list keeps its own look.
 --
 -- With it:
---   * the list gets a handle in /dui unlock (its spot saved in the player's
---     Daylight UI profile) and a sample in /dui test;
+--   * the list shows its sample in /dui test and /dui unlock (it's moved by
+--     shift-dragging, like without Daylight UI: Panel.lua);
 --   * Daylight UI's Skins module dresses it (Look.UseDaylight): Daylight UI's
 --     window, the player's font, colors, accent and icons. With the Skins module
 --     turned off, the list keeps its own look, as the player chose;
@@ -35,7 +35,6 @@ function Daylight.Setup()
     local me = API.For(ADDON)
     Daylight.me = me
 
-    me.RegisterMover(ns.Panel.frame, "panel", L["WipeInsurance"], { "CENTER", UIParent, "CENTER", -320, 60 })
     me.RegisterTestPart("panel", L["WipeInsurance"])
     me.On("UnlockChanged", function() WI:RefreshSoon() end)
     me.On("TestModeChanged", function() WI:RefreshSoon() end)
@@ -50,11 +49,6 @@ function Daylight.Setup()
         ns.Look.Restyle()
         ns.Panel.Repaint()
     end)
-end
-
--- Whether Daylight UI places the list (its mover) instead of our own dragging.
-function Daylight.Places()
-    return Daylight.me ~= nil
 end
 
 -- Whether Daylight UI wants the list's sample shown: unlock mode, or test mode

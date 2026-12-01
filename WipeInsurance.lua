@@ -13,7 +13,7 @@
 --     could read is kept.
 -- Roster.lua decides who is listed and in what order, Panel.lua draws the list,
 -- Look.lua is its look, Daylight.lua joins Daylight UI when it's loaded (its
--- mover, test mode and skin), Options.lua is the options page and /wi.
+-- test mode and skin), Options.lua is the options page and /wi.
 --
 -- Copyright (C) 2026 Garreth Stonecrash
 -- Licensed under the GNU General Public License v3.0 or later. See LICENSE.
@@ -41,9 +41,8 @@ WI.TOP_BUTTON = "WipeInsuranceTopPick"
 --   grow: "down" from the list's top edge, or "up" from its bottom edge
 --   covered: also list people who come back on their own (a Soulstone)
 --   scale: the list's size
---   locked, spot: without Daylight UI, whether it can be dragged and where it is
---         (its left, top and bottom edges, in screen units; Daylight UI places
---         it with its own mover instead)
+--   locked: whether shift-drag is off
+--   window: where the list sits, kept by LibWindow (point, x, y and scale)
 local defaults = {
     profile = {
         show = "group",
@@ -52,6 +51,7 @@ local defaults = {
         covered = true,
         scale = 1,
         locked = false,
+        window = { point = "CENTER", x = -320, y = 60 },
     },
 }
 
@@ -132,9 +132,15 @@ end
 
 -- A group member's buffs changed: a Soulstone may have come or gone. Most of
 -- these only update timers (no buff added or removed); those are skipped.
+-- Under the addon restrictions the report itself is secret, and so are the
+-- buffs it's about: nothing can be read, so the last Soulstone seen stands.
 function WI:UNIT_AURA(_, unit, info)
     if not ns.Roster.InGroup(unit) then return end
-    if info and not info.isFullUpdate and not info.addedAuras and not info.removedAuraInstanceIDs then return end
+    if info then
+        local full, added, removed = info.isFullUpdate, info.addedAuras, info.removedAuraInstanceIDs
+        if issecretvalue(full) or issecretvalue(added) or issecretvalue(removed) then return end
+        if not full and not added and not removed then return end
+    end
     if ns.Roster.UpdateSoulstone(unit) then
         ns.Panel.PaintUnit(unit)
         self:RefreshSoon()   -- the order may change (waits for combat to end)

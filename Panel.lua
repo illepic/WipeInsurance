@@ -13,6 +13,7 @@ local ADDON, ns = ...
 local WI = ns
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 local Look, Roster = ns.Look, ns.Roster
+local Window = LibStub("LibWindow-1.1")
 
 local Panel = {}
 ns.Panel = Panel
@@ -168,7 +169,7 @@ end
 -- button hears both the press and the release, so at most once a few seconds).
 local saidAt = 0
 local function notInCombat()
-    if InCombatLockdown() or GetTime() - saidAt < 5 then return end
+    if InCombatLockdown() or IsShiftKeyDown() or GetTime() - saidAt < 5 then return end   -- shift: moving it
     saidAt = GetTime()
     WI:Print(L["Divine Intervention from WipeInsurance only casts in combat."])
 end
@@ -198,13 +199,12 @@ end
 
 -- The frame ------------------------------------------------------------------
 --
--- Two frames: `f`, which is placed (by Daylight UI's mover or by dragging) and
--- is always tall enough for the most names the options allow, and `box`, the
+-- Two frames: `f`, which is placed (shift-drag, saved by LibWindow) and is
+-- always tall enough for the most names the options allow, and `box`, the
 -- visible list inside it, as tall as what it shows. The box sits at f's top
 -- edge and grows down, or at its bottom edge and grows up (Options: Grows), so
--- the edge you placed stays put whatever the group, and whatever point a mover
--- pins f by. Growing up, the title is at the bottom and the best pick just
--- above it.
+-- that edge stays put whatever the group. Growing up, the title is at the
+-- bottom and the best pick just above it.
 
 -- Whether the list grows up from its bottom edge.
 local function growsUp()
@@ -228,36 +228,36 @@ local function showTip(owner, ...)
     GameTooltip:Show()
 end
 
--- Where the list sits without Daylight UI (with it, its mover places the list
--- and the title line doesn't drag).
+-- Where the list sits and its size, from the profile (window: LibWindow's
+-- position, in screen units, held by the nearest screen edge or corner). Out
+-- of combat only: the list holds secure buttons.
 function Panel.Place()
     if InCombatLockdown() then return end
-    local daylight = ns.Daylight.Places()
-    box.handle:EnableMouse(not daylight)
-    if daylight then return end
-    -- Saved in screen units, so a new Size doesn't move it, and held by the edge
-    -- it grows from, so a new Names count doesn't either.
-    local spot, s = WI.db.profile.spot, f:GetScale()
-    f:ClearAllPoints()
-    if not spot then
-        f:SetPoint("CENTER", UIParent, "CENTER", -320, 60)
-    elseif growsUp() then
-        f:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", spot.left / s, spot.bottom / s)
-    else
-        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", spot.left / s, spot.top / s)
-    end
+    Window.RegisterConfig(f, WI.db.profile.window)
+    Window.SetScale(f, WI.db.profile.scale)   -- also puts it back where it was
 end
 
+-- Shift-drag moves the list, from its title line or any name, unless it's
+-- locked. Never in combat.
+local dragging = false
+
 local function startDrag()
-    if ns.Daylight.Places() or WI.db.profile.locked or InCombatLockdown() then return end
-    f:StartMoving()
+    if not IsShiftKeyDown() or WI.db.profile.locked or InCombatLockdown() then return end
+    dragging = true
+    Window.OnDragStart(f)
 end
 
 local function stopDrag()
-    f:StopMovingOrSizing()
-    local s = f:GetScale()
-    WI.db.profile.spot = { left = f:GetLeft() * s, top = f:GetTop() * s, bottom = f:GetBottom() * s }
-    Panel.Place()
+    if not dragging then return end
+    dragging = false
+    Window.OnDragStop(f)   -- saves where it was dropped
+end
+
+-- Lets a part of the list start a shift-drag.
+local function dragFrom(part)
+    part:RegisterForDrag("LeftButton")
+    part:SetScript("OnDragStart", startDrag)
+    part:SetScript("OnDragStop", stopDrag)
 end
 
 -- Whether the list should show now. A test or the sample always shows.
@@ -324,7 +324,7 @@ function Panel.Build()
     box.gear:SetScript("OnClick", function() WI:OpenOptions() end)
     box.gear:SetScript("OnEnter", function(self)
         self.icon:SetVertexColor(Look.Accent():GetRGB())
-        showTip(self, L["Options (/wi)"], "VALUE")
+        showTip(self, L["Options (/wi)"], "VALUE", L["Shift-drag the list to move it."], "OFF")
     end)
     box.gear:SetScript("OnLeave", function(self)
         self.icon:SetVertexColor(Look.Ink("LABEL"):GetRGB())
@@ -342,11 +342,10 @@ function Panel.Build()
     box.note:SetJustifyH("LEFT")
     box.note:SetText(L["Nobody in your group can bring everyone back."])
 
-    -- The title line drags the list (without Daylight UI, while unlocked).
+    -- The title line: shift-drag moves the list (the names do too).
     box.handle = CreateFrame("Frame", nil, box)
-    box.handle:RegisterForDrag("LeftButton")
-    box.handle:SetScript("OnDragStart", startDrag)
-    box.handle:SetScript("OnDragStop", stopDrag)
+    box.handle:EnableMouse(true)
+    dragFrom(box.handle)
 
     -- The key binding, right after the title: "[s-F]", or "[No keybind]". A
     -- click opens the game's Key Bindings. Cut short with "..." when the title
@@ -433,6 +432,7 @@ function Panel.Fill()
             row:HookScript("OnClick", function(self)
                 if self.entry and self.entry.unit then notInCombat() end
             end)
+            dragFrom(row)
             rows[i] = row
         end
         local e = list[i]
@@ -452,11 +452,10 @@ function Panel.Fill()
     armTop(Roster.list, spellName)
 
     box.note:SetShown(n == 0)
-    f:SetScale(p.scale)
     f:SetSize(WIDTH, heightFor(most))
     box:SetHeight(heightFor(n))
     Look.Window(box)
-    Panel.Place()   -- the new size and scale, from the same edge
+    Panel.Place()   -- the size and scale, from the same spot
     f:SetShown(wanted(madeUp))
 end
 

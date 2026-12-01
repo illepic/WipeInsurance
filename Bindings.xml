@@ -1,7 +1,8 @@
 <Bindings>
     <!-- The key clicks the hidden secure button WipeInsuranceTopPick (Panel.lua): Divine
          Intervention on your first pick who isn't dead. Its labels are set in WipeInsurance.lua.
-         The game loads this file by itself; it isn't listed in the .toc. runOnUp: the button casts
+         The game loads this file by itself; it isn't listed in the .toc. category: its own section in
+         the game's Key Bindings, named by BINDING_HEADER_WIPEINSURANCE. runOnUp: the button casts
          on the press or the release, as the player's "cast on key down" setting says, so it hears both. -->
-    <Binding name="CLICK WipeInsuranceTopPick:LeftButton" header="WIPEINSURANCE" category="ADDONS" runOnUp="true"/>
+    <Binding name="CLICK WipeInsuranceTopPick:LeftButton" header="WIPEINSURANCE" category="BINDING_HEADER_WIPEINSURANCE" runOnUp="true"/>
 </Bindings>
