@@ -1,0 +1,11 @@
+package-as: WipeInsurance
+
+# The libraries are already in Libs (official Ace3 and LibWindow releases), so
+# no externals.
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - build.ps1
