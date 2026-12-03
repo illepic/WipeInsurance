@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Code tidied to match EmergencyAnnounce and CantHealAnnounce. Nothing changes in game.
+
 ## 1.0.1
 
 - Packager bump. Nothing changes in game.

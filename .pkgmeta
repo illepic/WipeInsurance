@@ -6,6 +6,3 @@ package-as: WipeInsurance
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
-
-ignore:
-  - build.ps1

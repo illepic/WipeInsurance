@@ -146,7 +146,7 @@ function Debug.Start(key, num)
     list = ns.Roster.Pick(group)
     -- The longest name WoW: Forever allows always sits on the first row.
     if list[1] then list[1].name = LONGEST[roll(#LONGEST)] end
-    if not ticker then ticker = C_Timer.NewTicker(STEP, step) end
+    if not ticker then ticker = WI:ScheduleRepeatingTimer(step, STEP) end
     statusAt = 0
     report(group)
     WI:Refresh()
@@ -160,7 +160,7 @@ end
 function Debug.Stop()
     if not WI:OutOfCombat() then return end
     test, list = nil, nil
-    if ticker then ticker:Cancel() end
+    if ticker then WI:CancelTimer(ticker) end
     ticker = nil
     WI:Refresh()
 end

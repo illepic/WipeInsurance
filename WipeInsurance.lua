@@ -24,8 +24,8 @@ local ADDON, ns = ...
 
 -- The addon object. AceAddon turns ns into it, so every file reaches it as ns.
 -- AceConsole adds Print, RegisterChatCommand and GetArgs; AceEvent and AceBucket
--- the events (below).
-local WI = LibStub("AceAddon-3.0"):NewAddon(ns, ADDON, "AceConsole-3.0", "AceEvent-3.0", "AceBucket-3.0")
+-- the events (below); AceTimer the test groups' timer (Debug.lua).
+local WI = LibStub("AceAddon-3.0"):NewAddon(ns, ADDON, "AceConsole-3.0", "AceEvent-3.0", "AceBucket-3.0", "AceTimer-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 
 WI.DI = 19752       -- Divine Intervention
@@ -71,7 +71,13 @@ local REFRESH = "WIPEINSURANCE_REFRESH"   -- our own message: "rebuild soon"
 local waiting = false
 
 function WI:OnInitialize()
+    -- Saved settings in WipeInsuranceDB, with profiles. `true` makes every
+    -- character start on the shared "Default" profile.
     self.db = LibStub("AceDB-3.0"):New("WipeInsuranceDB", defaults, true)
+    -- Another profile, or one copied or reset: the list follows it.
+    self.db.RegisterCallback(self, "OnProfileChanged", "Refresh")
+    self.db.RegisterCallback(self, "OnProfileCopied", "Refresh")
+    self.db.RegisterCallback(self, "OnProfileReset", "Refresh")
     self:SetupOptions()
 end
 

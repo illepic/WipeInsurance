@@ -49,8 +49,9 @@ function WI:GetOptions()
                         .. "\n|cff999999" .. L["Version %s"]:format(version) .. "|r"
                 end,
             },
-            forPaladins = {
-                type = "description", order = 1, fontSize = "medium",
+            -- A line saying the addon has nothing for your class (a Warrior, for example).
+            wrongClass = {
+                type = "description", order = 0.5, fontSize = "medium",
                 name = L["WipeInsurance is for paladins."],
                 hidden = function() return self.isPaladin end,
             },
@@ -144,11 +145,6 @@ function WI:SetupOptions()
     profiles.args.current.width = "double"
     AceConfig:RegisterOptionsTable(ADDON .. "_Profiles", profiles)
     AceConfigDialog:AddToBlizOptions(ADDON .. "_Profiles", L["Profiles"], ADDON)
-
-    -- Another profile, or one copied or reset: the list follows it.
-    self.db.RegisterCallback(self, "OnProfileChanged", "Refresh")
-    self.db.RegisterCallback(self, "OnProfileCopied", "Refresh")
-    self.db.RegisterCallback(self, "OnProfileReset", "Refresh")
 
     self:RegisterChatCommand("wi", "ChatCommand")
     self:RegisterChatCommand("wipeinsurance", "ChatCommand")
