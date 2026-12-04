@@ -471,8 +471,12 @@ end
 
 -- The title line's right side: what matters most about Divine Intervention now.
 -- Without a Symbol of Divinity the key can't cast, so it isn't shown.
+-- Nothing is worked out while the list is hidden (WI:Refresh calls this right
+-- after showing it), and a text and color already showing aren't set again.
+local statusText, statusColor
+
 function Panel.Status()
-    if not f then return end
+    if not f or not f:IsShown() then return end
     local symbols = WI:Symbols()
     box.key:SetShown(symbols > 0)
     local text, ink = "", "OFF"
@@ -492,8 +496,12 @@ function Panel.Status()
             text = L["%d min"]:format(math.ceil(left / 60))
         end
     end
+    -- A change of look makes new color objects (Look.Restyle), so it repaints.
+    local color = Look.Ink(ink)
+    if text == statusText and color == statusColor then return end
+    statusText, statusColor = text, color
     box.status:SetText(text)
-    box.status:SetTextColor(Look.Ink(ink):GetRGB())
+    box.status:SetTextColor(color:GetRGB())
 end
 
 -- The key after the title, read again (UPDATE_BINDINGS: whenever a key changes).

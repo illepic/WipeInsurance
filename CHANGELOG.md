@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Lighter: the title line is no longer worked out while the list is hidden, and it isn't redrawn when nothing changed. Nothing changes in game.
+
 ## 1.0.3
 
 - The key next to the title is hidden while you have no Symbol of Divinity.

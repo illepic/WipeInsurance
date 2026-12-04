@@ -3,7 +3,7 @@
 ## Notes: For paladins: who in your group can get everyone back up after a wipe. In combat, click a name to Divine Intervention them. /wi for options.
 ## IconTexture: Interface\Icons\Spell_Nature_TimeStop
 ## Author: Garreth Stonecrash
-## Version: 1.0.3
+## Version: 1.0.4
 ## SavedVariables: WipeInsuranceDB
 ## OptionalDeps: DaylightUI
 ## X-License: GPL-3.0-or-later
