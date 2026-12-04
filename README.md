@@ -17,7 +17,7 @@ The title line shows your Divine Intervention: **Ready**, minutes left on the co
 
 ## Key binding
 
-Set one under **Key Bindings > WipeInsurance**. It casts on your first pick who isn't dead, then the second, then the third. The key shows next to the title, or **[No keybind]** if you haven't set one. Click it to jump to the key bindings.
+Set one under **Key Bindings > WipeInsurance**. It casts on your first pick who isn't dead, then the second, then the third. The key shows next to the title, or **[No keybind]** if you haven't set one. Click it to jump to the key bindings. It isn't shown while you have no Symbol of Divinity.
 
 If your pick is out of range the cast just fails, so click another name.
 

@@ -349,7 +349,8 @@ function Panel.Build()
 
     -- The key binding, right after the title: "[s-F]", or "[No keybind]". A
     -- click opens the game's Key Bindings. Cut short with "..." when the title
-    -- line has no room for all of it; the tooltip gives it whole.
+    -- line has no room for all of it; the tooltip gives it whole. Hidden while
+    -- you carry no Symbol of Divinity (Panel.Status).
     box.key = CreateFrame("Button", nil, box)
     box.key:SetFrameLevel(box.handle:GetFrameLevel() + 2)   -- over the drag area
     box.key:SetHeight(14)
@@ -469,8 +470,11 @@ function Panel.PaintUnit(unit)
 end
 
 -- The title line's right side: what matters most about Divine Intervention now.
+-- Without a Symbol of Divinity the key can't cast, so it isn't shown.
 function Panel.Status()
     if not f then return end
+    local symbols = WI:Symbols()
+    box.key:SetShown(symbols > 0)
     local text, ink = "", "OFF"
     if ns.Debug.Running() then
         text, ink = ns.Debug.Status()
@@ -478,7 +482,7 @@ function Panel.Status()
         text, ink = L["Sample"], "LABEL"
     elseif WI:Waiting() then
         text, ink = L["Updates after combat"], "WARN"
-    elseif WI:Symbols() == 0 then
+    elseif symbols == 0 then
         text, ink = L["No Symbol of Divinity"], "BAD"
     else
         local left = WI:CooldownLeft()

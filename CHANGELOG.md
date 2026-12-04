@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- The key next to the title is hidden while you have no Symbol of Divinity.
+
 ## 1.0.2
 
 - Code tidied to match EmergencyAnnounce and CantHealAnnounce. Nothing changes in game.
