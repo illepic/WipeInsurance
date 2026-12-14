@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.5
+
+- Fixed: a profile you picked could be forgotten at the next login, putting you back on Default. It happened when another addon, such as Questie, came with a newer Ace3 than this one. This addon now comes with the latest Ace3 code, which saves your choice under your character's full name (first name and surname).
+- **After updating, check your profile.** If you picked one other than Default, you may need to pick it once more. The profiles themselves are kept.
+- Removed the **Testing** section from the options. The test groups are still there as `/wi debug` commands.
+- Removed `/wi debug 40 1234` (the same raid again, by its number). Every `/wi debug` makes a new group.
+- The sample (`/wi test`) now works like the test groups: now and then one of its people dies or moves out of range, so you can see the fading and the skull.
+- The Profiles page is the standard Ace3 one again: its "Current Profile" line is no longer widened.
+
 ## 1.0.4
 
 - Lighter: the title line is no longer worked out while the list is hidden, and it isn't redrawn when nothing changed. Nothing changes in game.

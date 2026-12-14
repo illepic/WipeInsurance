@@ -1,7 +1,7 @@
 package-as: WipeInsurance
 
-# The libraries are already in Libs (official Ace3 and LibWindow releases), so
-# no externals.
+# The libraries are already in Libs (Ace3 from its development branch, a
+# LibWindow release), so no externals.
 
 manual-changelog:
   filename: CHANGELOG.md

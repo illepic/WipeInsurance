@@ -1,1 +1,1 @@
-r1403 (Ace3 Release, 2026-08-12) from https://github.com/WoWUIDev/Ace3
+8767719 (Ace3 development branch, 2026-12-04) from https://github.com/WoWUIDev/Ace3
