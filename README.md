@@ -57,7 +57,7 @@ Fake groups that go through the same sorting as a real one:
 | `/wi debug status` | Steps the title line through its states |
 | `/wi debug off` | Back to your real group |
 
-People randomly die and wander out of range while it runs. Chat prints the order and who got left out. Fake names never cast.
+People randomly die and wander out of range while it runs. Chat prints the order and who got left out. Clicking a fake name casts nothing.
 
 ## Daylight UI
 
