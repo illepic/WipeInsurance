@@ -57,9 +57,7 @@ local function rowTooltip(row)
         line(L["Reincarnation: may come back on their own, if it's ready and they carry an Ankh."], "TEXT")
     end
     if e.sim then
-        line(L["Test name. A click does nothing."], "OFF")
-    elseif not e.unit then
-        line(L["A sample name."], "OFF")
+        line(L["A sample name. A click does nothing."], "OFF")
     else
         if InCombatLockdown() then
             line(L["Click: Divine Intervention."], "GOOD")
@@ -152,7 +150,7 @@ local function paintRow(row)
     row:SetAlpha(row.base)
 end
 
--- What a row casts, set out of combat. A sample row casts nothing.
+-- What a row casts, set out of combat. A made-up row (Debug.lua) casts nothing.
 -- Only in combat: [combat] is checked by the game at the click, so a stray
 -- click before the pull casts nothing.
 local function arm(row, unit, spellName)
@@ -176,16 +174,10 @@ end
 
 -- Range and death, a few times a second while the list shows.
 local function check(row)
-    local sim = row.entry and row.entry.sim
-    if sim then   -- a test's made-up states (Debug.lua)
+    local sim, unit = row.entry.sim, row.entry.unit
+    if sim then   -- a made-up person's states (Debug.lua)
         row:SetAlpha(sim.far and row.base * FAR or row.base)
         row.dead:SetAlpha(sim.dead and 1 or 0)
-        return
-    end
-    local unit = row.entry and row.entry.unit
-    if not unit then
-        row:SetAlpha(row.base)
-        row.dead:SetAlpha(0)
         return
     end
     local near = C_Spell.IsSpellInRange(WI.DI, unit)
@@ -260,7 +252,7 @@ local function dragFrom(part)
     part:SetScript("OnDragStop", stopDrag)
 end
 
--- Whether the list should show now. A test or the sample always shows.
+-- Whether the list should show now. Made-up names always show.
 local function wanted(madeUp)
     if madeUp then return true end
     if not WI:KnowsDI() then return false end
@@ -414,11 +406,11 @@ local function armTop(list, spellName)
     top:SetAttribute("macrotext", #picks > 0 and ("/cast " .. table.concat(picks) .. " " .. spellName) or nil)
 end
 
--- Fills the list from Roster.list (or a test, or the sample), sizes and shows
+-- Fills the list from Roster.list (or made-up names, Debug.lua), sizes and shows
 -- it. Out of combat only (WI:Refresh).
 function Panel.Fill()
     local p = WI.db.profile
-    local madeUp = ns.Debug.List() or (WI:Previewing() and Roster.Sample()) or nil
+    local madeUp = ns.Debug.List()
     local list = madeUp or Roster.list
     local spellName = C_Spell.GetSpellName(WI.DI)
     local most = math.min(p.rows, MAX_ROWS)
@@ -482,8 +474,6 @@ function Panel.Status()
     local text, ink = "", "OFF"
     if ns.Debug.Running() then
         text, ink = ns.Debug.Status()
-    elseif WI:Previewing() then
-        text, ink = L["Sample"], "LABEL"
     elseif WI:Waiting() then
         text, ink = L["Updates after combat"], "WARN"
     elseif symbols == 0 then

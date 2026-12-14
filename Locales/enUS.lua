@@ -22,7 +22,7 @@ L["Resurrects with %s."] = true   -- the resurrect spell's name
 L["Rebirth: brings back one person, even in combat."] = true
 L["Has a Soulstone: comes back on their own."] = true
 L["Reincarnation: may come back on their own, if it's ready and they carry an Ankh."] = true
-L["A sample name."] = true
+L["A sample name. A click does nothing."] = true
 L["Click: Divine Intervention."] = true
 L["Divine Intervention may be better spent on someone without a Soulstone."] = true
 
@@ -63,24 +63,9 @@ L["Made-up names, to see and place the list when you're not in a group. /wi test
 L["Set a key"] = true
 L["In combat, a key that casts Divine Intervention on your first pick who isn't dead (then the second, then the third). It's under WipeInsurance in the game's key bindings."] = true
 
--- Testing (Debug.lua)
-L["Testing"] = true
-L["A made-up group runs through the same rules as a real one. Now and then someone dies or moves out of range. Chat lists the order and who was left out. Test names never cast. Also /wi debug."] = true
-L["Test group"] = true
-L["Off"] = true
-L["Party of 5"] = true
-L["Raid of 10"] = true
-L["Raid of 20"] = true
-L["Raid of 40"] = true
-L["Nobody can resurrect"] = true
-L["Every healer has a Soulstone"] = true
-L["New group"] = true
-L["Next title state"] = true
-L["Shows the title line's states in turn: ready, on cooldown, no Symbol of Divinity, in combat."] = true
-L["Test"] = true
-L["Test: %d people (number %d). %d listed:"] = true
+-- Test groups (/wi debug, Debug.lua)
+L["Test: %d people. %d listed:"] = true
 L["Left out: %d offline, %d who can't resurrect."] = true
-L["Test name. A click does nothing."] = true
 L["/wi debug 5, 10, 20, 40, nobody, stones, status or off."] = true
 
 -- Only in combat

@@ -11,8 +11,8 @@
 -- A shaman is marked for Reincarnation too, but stays in the first
 -- part: whether it's off cooldown and they carry an Ankh can't be seen.
 --
--- The same rules sort your real group (Build) and made-up ones (Pick, from the
--- sample and Debug.lua), so a test shows exactly what a real group would.
+-- The same rules sort your real group (Build) and made-up ones (Pick, from
+-- Debug.lua), so a test shows exactly what a real group would.
 
 local _, ns = ...
 local WI = ns
@@ -171,15 +171,4 @@ function Roster.Build()
     local list, byUnit = Roster.Pick(group), {}
     for _, e in ipairs(list) do byUnit[e.unit] = e end
     Roster.list, Roster.byUnit = list, byUnit
-end
-
--- Made-up names for the sample (/wi test, Daylight UI's unlock and test modes).
-function Roster.Sample()
-    return Roster.Pick({
-        { name = "Bartholomeus Wintermantle", class = "PRIEST", online = true, index = 1 },
-        { name = "Aldreth Morrow", class = "PALADIN", online = true, index = 2 },
-        { name = "Tovak Emberfall", class = "SHAMAN", online = true, index = 3 },
-        { name = "Ellowyn Brightwater", class = "DRUID", online = true, index = 4 },
-        { name = "Morvane Grimsby", class = "WARLOCK", online = true, soulstone = true, index = 5 },
-    })
 end

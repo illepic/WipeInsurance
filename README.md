@@ -47,14 +47,13 @@ Every option is also a command. `/wi help` lists them, e.g. `/wi list grow up`.
 
 ## Testing without a raid
 
-Fake groups that go through the same sorting as a real one. Use the **Testing** section in the options, or:
+Fake groups that go through the same sorting as a real one:
 
 | Command | What you get |
 |---|---|
 | `/wi debug 5`, `10`, `20`, `40` | A random party or raid that size |
 | `/wi debug nobody` | Nobody can rez |
 | `/wi debug stones` | Every healer has a Soulstone |
-| `/wi debug 40 1234` | The same raid again, by the number chat gave you |
 | `/wi debug status` | Steps the title line through its states |
 | `/wi debug off` | Back to your real group |
 

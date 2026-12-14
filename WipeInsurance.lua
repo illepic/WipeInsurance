@@ -13,7 +13,8 @@
 --     could read is kept.
 -- Roster.lua decides who is listed and in what order, Panel.lua draws the list,
 -- Look.lua is its look, Daylight.lua joins Daylight UI when it's loaded (its
--- test mode and skin), Options.lua is the options page and /wi.
+-- test mode and skin), Debug.lua makes the sample and the test groups,
+-- Options.lua is the options page and /wi.
 --
 -- Copyright (C) 2026 Garreth Stonecrash
 -- Licensed under the GNU General Public License v3.0 or later. See LICENSE.
@@ -24,7 +25,7 @@ local ADDON, ns = ...
 
 -- The addon object. AceAddon turns ns into it, so every file reaches it as ns.
 -- AceConsole adds Print, RegisterChatCommand and GetArgs; AceEvent and AceBucket
--- the events (below); AceTimer the test groups' timer (Debug.lua).
+-- the events (below); AceTimer the made-up groups' timer (Debug.lua).
 local WI = LibStub("AceAddon-3.0"):NewAddon(ns, ADDON, "AceConsole-3.0", "AceEvent-3.0", "AceBucket-3.0", "AceTimer-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 
@@ -227,22 +228,4 @@ end
 function WI:OpenBindings()
     if not self:OutOfCombat() then return end
     Settings.OpenToCategory(Settings.KEYBINDINGS_CATEGORY_ID, _G.BINDING_HEADER_WIPEINSURANCE)
-end
-
--- Samples --------------------------------------------------------------------
-
--- The sample asked for with /wi test or the options' button.
-local sampleOn = false
-
--- Shows or hides the sample. Out of combat only: the list can't change in one.
-function WI:ToggleSample()
-    if not self:OutOfCombat() then return end
-    sampleOn = not sampleOn
-    self:Refresh()
-end
-
--- Whether the list shows sample names instead of your group: /wi test, or
--- Daylight UI's unlock mode or test mode.
-function WI:Previewing()
-    return sampleOn or ns.Daylight.Previewing()
 end

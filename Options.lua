@@ -20,13 +20,6 @@ local function notPaladin() return not WI.isPaladin end
 -- and the /wi commands. Each entry's key is also its /wi command name
 -- (/wi list rows 7, /wi list grow up, /wi test...).
 function WI:GetOptions()
-    -- The test groups' dropdown: Off, then Debug.lua's tests in their order.
-    local testValues, testOrder = { off = L["Off"] }, { "off" }
-    for _, t in ipairs(ns.Debug.TESTS) do
-        testValues[t.key] = t.label
-        testOrder[#testOrder + 1] = t.key
-    end
-
     return {
         type = "group",
         name = ADDON,
@@ -95,34 +88,11 @@ function WI:GetOptions()
             test = { type = "execute", order = 30, name = L["Show a sample"],
                 desc = L["Made-up names, to see and place the list when you're not in a group. /wi test does the same."],
                 disabled = notPaladin,
-                func = function() self:ToggleSample() end },
+                func = function() ns.Debug.ToggleSample() end },
             bind = { type = "execute", order = 31, name = L["Set a key"],
                 desc = L["In combat, a key that casts Divine Intervention on your first pick who isn't dead (then the second, then the third). It's under WipeInsurance in the game's key bindings."],
                 disabled = notPaladin,
                 func = function() self:OpenBindings() end },
-            -- Made-up groups (Debug.lua). Not saved: a test ends with /reload.
-            -- /wi debug has its own commands, so this isn't one of /wi's.
-            testing = {
-                type = "group", inline = true, order = 40, name = L["Testing"],
-                disabled = notPaladin, cmdHidden = true,
-                args = {
-                    about = { type = "description", order = 1,
-                        name = L["A made-up group runs through the same rules as a real one. Now and then someone dies or moves out of range. Chat lists the order and who was left out. Test names never cast. Also /wi debug."] },
-                    test = { type = "select", order = 2, name = L["Test group"],
-                        values = testValues, sorting = testOrder,
-                        get = function() return ns.Debug.Running() or "off" end,
-                        set = function(_, key)
-                            if key == "off" then ns.Debug.Stop() else ns.Debug.Start(key) end
-                        end },
-                    again = { type = "execute", order = 3, name = L["New group"],
-                        disabled = function() return not ns.Debug.Running() end,
-                        func = function() ns.Debug.Again() end },
-                    status = { type = "execute", order = 4, name = L["Next title state"],
-                        desc = L["Shows the title line's states in turn: ready, on cooldown, no Symbol of Divinity, in combat."],
-                        disabled = function() return not ns.Debug.Running() end,
-                        func = function() ns.Debug.NextStatus() end },
-                },
-            },
         },
     }
 end
@@ -137,13 +107,7 @@ function WI:SetupOptions()
     self.categoryID = categoryID
 
     -- The Profiles page, made by AceDBOptions from our saved settings.
-    local profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
-    -- Ace3 shares this page layout with every addon, so widen the "Current
-    -- Profile" line in our own copy only: Forever names ("Garreth Stonecrash")
-    -- don't fit its default width and wrap onto two lines.
-    profiles.args = CopyTable(profiles.args)
-    profiles.args.current.width = "double"
-    AceConfig:RegisterOptionsTable(ADDON .. "_Profiles", profiles)
+    AceConfig:RegisterOptionsTable(ADDON .. "_Profiles", LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db))
     AceConfigDialog:AddToBlizOptions(ADDON .. "_Profiles", L["Profiles"], ADDON)
 
     self:RegisterChatCommand("wi", "ChatCommand")
