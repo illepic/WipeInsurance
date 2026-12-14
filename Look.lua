@@ -33,6 +33,7 @@ local INK = {
 local FONT = {
     small = "GameFontHighlightSmall",
     body = "GameFontHighlight",
+    large = "GameFontHighlightMedium",
 }
 
 -- The game's icons for the plain look; Daylight UI's own when it dresses us
@@ -104,7 +105,7 @@ function Look.Window(frame)
     frame:SetBackdropBorderColor(1, 1, 1, 0.1)
 end
 
--- A text. size: "small" or "body".
+-- A text. size: "small", "body" or "large".
 function Look.Text(parent, size)
     local fs = parent:CreateFontString(nil, "OVERLAY", FONT[size] or FONT.body)
     texts[#texts + 1] = fs

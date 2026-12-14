@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6
+
+- The first name in the list, your best pick, is now on a taller line with a larger name and icons, so it's easier to click in a hurry.
+- Fixed: druids are now shown with Revive, the resurrect they have in WoW: Forever, instead of Rebirth. The tooltip no longer says a druid can only bring back one person.
+- Someone who dies now shows as a small grey name with the skull, without their class color and icons, so they're easy to skip in the heat of the moment.
+- The list now puts people in range of Divine Intervention above people out of range. Out of combat it follows people as they move, and it's sorted one last time as the fight starts. People with a Soulstone still come last.
+
 ## 1.0.5
 
 - Fixed: a profile you picked could be forgotten at the next login, putting you back on Default. It happened when another addon, such as Questie, came with a newer Ace3 than this one. This addon now comes with the latest Ace3 code, which saves your choice under your character's full name (first name and surname).

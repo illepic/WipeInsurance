@@ -5,9 +5,10 @@
 -- of combat a stray click before the pull casts nothing). What a row casts on, how many
 -- rows there are, where the list sits and whether it shows can only change out
 -- of combat (Fill, from WI:Refresh). During a fight only the look changes: a
--- row fades while its person is out of range and shows a skull when they're
--- dead. The game may answer those two with secret values; those go straight to
--- SetAlphaFromBoolean, which takes them, and are never compared.
+-- row fades while its person is out of range, and shows a skull and a small
+-- grey name when they're dead. The game may answer those two with secret
+-- values; those go straight to SetAlphaFromBoolean, which takes them, and are
+-- never compared.
 
 local ADDON, ns = ...
 local WI = ns
@@ -22,12 +23,15 @@ local WIDTH = 230   -- room for a first and last name beside three marks
 local PAD = 6
 local HEADER = 20   -- the title line
 local ROW_H = 20
+local TOP_H = 30     -- the first row, your best pick: taller, to be easier to click
 local GAP = 2       -- between rows
 local ICON = 14
+local TOP_ICON = 18  -- the first row's marks and skull
 local MAX_ROWS = 10
 local FAR = 0.4     -- a row's alpha while its person is out of range, times its own
 local COVERED = 0.65   -- the alpha of someone who comes back on their own
-local TICK = 0.2    -- seconds between range and death checks
+local TICK = 0.2    -- seconds between range and death checks in combat
+local IDLE_TICK = 1 -- and out of combat
 local STATUS_TICK = 10   -- seconds between cooldown text updates
 local CROP = { 0.08, 0.92, 0.08, 0.92 }   -- an icon's built-in border, cut off
 
@@ -47,9 +51,7 @@ local function rowTooltip(row)
     tip:SetOwner(row, "ANCHOR_LEFT")
     GameTooltip_SetTitle(tip, e.name, Look.ClassColor(e.class))
     local function line(text, ink) GameTooltip_AddColoredLine(tip, text, Look.Ink(ink), true) end
-    if e.rez and e.class == "DRUID" then
-        line(L["Rebirth: brings back one person, even in combat."], "TEXT")
-    elseif e.rez then
+    if e.rez then
         line(L["Resurrects with %s."]:format(C_Spell.GetSpellName(e.rez.spell)), "TEXT")
     end
     if e.soulstone then line(L["Has a Soulstone: comes back on their own."], "TEXT") end
@@ -83,12 +85,26 @@ end
 
 local function makeRow(i)
     local row = CreateFrame("Button", "WipeInsuranceRow" .. i, box, "SecureActionButtonTemplate")
+    -- The first row is your best pick, the one you'll click most: it's taller,
+    -- with a larger name and marks.
+    local first = i == 1
+    local icon = first and TOP_ICON or ICON
     -- The click casts on the press or the release, as the player's
     -- "cast on key down" setting says: the button hears both.
     row:RegisterForClicks("AnyUp", "AnyDown")
-    row:SetHeight(ROW_H)
+    row:SetHeight(first and TOP_H or ROW_H)
 
-    row.stripe = row:CreateTexture(nil, "ARTWORK")
+    -- Two looks, one over the other, and only one shows (showDead): `live` for
+    -- someone alive (class stripe, name, marks), `gone` for someone dead (a
+    -- small grey name). A row can't change size in combat, so a dead person's
+    -- row keeps its height.
+    row.live = CreateFrame("Frame", nil, row)
+    row.live:SetAllPoints()
+    row.gone = CreateFrame("Frame", nil, row)
+    row.gone:SetAllPoints()
+    row.gone:SetAlpha(0)
+
+    row.stripe = row.live:CreateTexture(nil, "ARTWORK")
     row.stripe:SetTexture("Interface\\Buttons\\WHITE8X8")
     row.stripe:SetPoint("TOPLEFT")
     row.stripe:SetPoint("BOTTOMLEFT")
@@ -96,28 +112,34 @@ local function makeRow(i)
 
     row.dead = row:CreateTexture(nil, "OVERLAY")
     paintDead(row)
-    row.dead:SetSize(ICON, ICON)
+    row.dead:SetSize(icon, icon)
     row.dead:SetPoint("RIGHT", -2, 0)
     row.dead:SetAlpha(0)
 
     -- Up to three marks, right to left, left of the skull's place.
     row.icons = {}
     for n = 1, 3 do
-        local icon = row:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(ICON, ICON)
-        icon:SetTexCoord(CROP[1], CROP[2], CROP[3], CROP[4])
+        local mark = row.live:CreateTexture(nil, "ARTWORK")
+        mark:SetSize(icon, icon)
+        mark:SetTexCoord(CROP[1], CROP[2], CROP[3], CROP[4])
         if n == 1 then
-            icon:SetPoint("RIGHT", row.dead, "LEFT", -3, 0)
+            mark:SetPoint("RIGHT", row.dead, "LEFT", -3, 0)
         else
-            icon:SetPoint("RIGHT", row.icons[n - 1], "LEFT", -2, 0)
+            mark:SetPoint("RIGHT", row.icons[n - 1], "LEFT", -2, 0)
         end
-        row.icons[n] = icon
+        row.icons[n] = mark
     end
 
-    row.name = Look.Text(row, "body")
+    row.name = Look.Text(row.live, first and "large" or "body")
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
     row.name:SetPoint("LEFT", row.stripe, "RIGHT", 6, 0)
+
+    row.goneName = Look.Text(row.gone, "small")
+    row.goneName:SetJustifyH("LEFT")
+    row.goneName:SetWordWrap(false)
+    row.goneName:SetPoint("LEFT", 8, 0)
+    row.goneName:SetPoint("RIGHT", row.dead, "LEFT", -4, 0)
 
     row.hover = Look.Hover(row)
     row:SetScript("OnEnter", rowTooltip)
@@ -133,6 +155,8 @@ local function paintRow(row)
     row.stripe:SetVertexColor(class:GetRGB())
     row.name:SetText(e.name)
     row.name:SetTextColor(class:GetRGB())
+    row.goneName:SetText(e.name)
+    row.goneName:SetTextColor(Look.Ink("OFF"):GetRGB())
 
     local marks = Roster.Marks(e)
     for n, icon in ipairs(row.icons) do
@@ -172,13 +196,24 @@ local function notInCombat()
     WI:Print(L["Divine Intervention from WipeInsurance only casts in combat."])
 end
 
--- Range and death, a few times a second while the list shows.
-local function check(row)
+-- Shows a row as dead (the skull and a small grey name) or alive (its usual
+-- look). dead: true, false, or the game's secret answer.
+local function showDead(row, dead)
+    row.dead:SetAlphaFromBoolean(dead, 1, 0)
+    row.gone:SetAlphaFromBoolean(dead, 1, 0)
+    row.live:SetAlphaFromBoolean(dead, 0, 1)
+end
+
+-- A row's range and death, as it looks: one range check and one death check
+-- for its person. idle: out of combat, where the order can still change; then
+-- it also says whether this person stepped in or out of range since the list
+-- was sorted. In combat nothing is compared.
+local function check(row, idle)
     local sim, unit = row.entry.sim, row.entry.unit
     if sim then   -- a made-up person's states (Debug.lua)
         row:SetAlpha(sim.far and row.base * FAR or row.base)
-        row.dead:SetAlpha(sim.dead and 1 or 0)
-        return
+        showDead(row, sim.dead)
+        return idle and sim.far ~= row.entry.far
     end
     local near = C_Spell.IsSpellInRange(WI.DI, unit)
     if issecretvalue(near) or near ~= nil then
@@ -186,7 +221,35 @@ local function check(row)
     else
         row:SetAlpha(row.base)   -- the game can't tell: shown as reachable
     end
-    row.dead:SetAlphaFromBoolean(UnitIsDeadOrGhost(unit), 1, 0)
+    showDead(row, UnitIsDeadOrGhost(unit))
+    return idle and Roster.IsFar(near) ~= row.entry.far
+end
+
+-- The list last filled in (your group's, or made-up names) and how many of
+-- its people have a row.
+local listed, filled = {}, 0
+
+-- Seconds between two rounds of checks: a few a second in a fight, one a
+-- second out of one (WI tells us when a fight starts and ends).
+local pace = IDLE_TICK
+
+function Panel.Pace(fighting)
+    pace = fighting and TICK or IDLE_TICK
+end
+
+-- The checks on a timer, while the list shows: every row's range and death.
+-- Only people on the list are ever asked about, never the rest of the group.
+-- In combat that's all, a few times a second, and only for the rows on screen.
+-- Out of combat it runs once a second and also asks for a new sort when
+-- someone stepped in or out of range (WI:SortSoon): someone with a row, or
+-- someone further down the list who could move up.
+local function tick()
+    local idle = not InCombatLockdown()
+    local moved = false
+    for i = 1, filled do
+        if check(rows[i], idle) then moved = true end
+    end
+    if idle and (moved or Roster.Moved(listed, filled + 1)) then WI:SortSoon() end
 end
 
 -- The frame ------------------------------------------------------------------
@@ -261,9 +324,10 @@ local function wanted(madeUp)
     return show ~= "instance" or WI:InDungeonOrRaid()
 end
 
--- The height of a list showing n rows (the note's line when n is 0).
+-- The height of a list showing n rows (the note's line when n is 0). The
+-- first row is taller than the others.
 local function heightFor(n)
-    local body = n > 0 and (n * ROW_H + (n - 1) * GAP) or ROW_H
+    local body = n > 0 and (TOP_H + (n - 1) * (ROW_H + GAP)) or ROW_H
     return PAD * 2 + HEADER + body
 end
 
@@ -288,10 +352,12 @@ local function layHeader()
     box.note:SetPoint(edge .. "RIGHT", box, edge .. "RIGHT", -PAD - 2, y * (PAD + HEADER + 3))
 end
 
--- Puts row i in its place, counted from the title line.
+-- Puts row i in its place, counted from the title line. Every row after the
+-- first sits past the first one's extra height.
 local function layRow(row, i)
     local edge, away = growEdge()
-    local y = away * (PAD + HEADER + (i - 1) * (ROW_H + GAP))
+    local past = i > 1 and TOP_H - ROW_H or 0
+    local y = away * (PAD + HEADER + past + (i - 1) * (ROW_H + GAP))
     row:ClearAllPoints()
     row:SetPoint(edge .. "LEFT", box, edge .. "LEFT", PAD, y)
     row:SetPoint(edge .. "RIGHT", box, edge .. "RIGHT", -PAD, y)
@@ -368,6 +434,7 @@ function Panel.Build()
 
     layHeader()
 
+    Panel.Pace(InCombatLockdown())
     local since, statusSince = 0, 0
     f:SetScript("OnUpdate", function(_, elapsed)
         since, statusSince = since + elapsed, statusSince + elapsed
@@ -375,11 +442,9 @@ function Panel.Build()
             statusSince = 0
             Panel.Status()
         end
-        if since < TICK then return end
+        if since < pace then return end
         since = 0
-        for _, row in ipairs(rows) do
-            if row:IsShown() then check(row) end
-        end
+        tick()
     end)
 
     -- The key binding clicks this hidden button: Divine Intervention on the
@@ -443,6 +508,8 @@ function Panel.Fill()
         rows[i]:Hide()
     end
     armTop(Roster.list, spellName)
+
+    listed, filled = list, n
 
     box.note:SetShown(n == 0)
     f:SetSize(WIDTH, heightFor(most))

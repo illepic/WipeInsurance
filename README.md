@@ -6,12 +6,16 @@ For paladins. Shows who in your group can get everyone back up after a wipe. In 
 
 Best pick on top:
 
-1. **Rezzers without a Soulstone**: priests, then paladins, shamans, druids (Rebirth only brings back one).
+1. **Rezzers without a Soulstone**: priests, then paladins, shamans, druids.
 2. **Anyone with a Soulstone**: they'll get up on their own anyway, so they go last, dimmed. You can hide them.
+
+Within each of those, people in range of Divine Intervention come first. The order keeps up with who's in range until the fight starts, then it stays put.
+
+The first name is your best pick. Its line is taller than the rest, so it's easier to click in a hurry.
 
 Icons show what each person has: their rez, a Soulstone, a shaman's Reincarnation. Hover a name for details.
 
-In a fight, a name fades when they're out of range and gets a skull when they die.
+In a fight, a name fades when they're out of range. When someone dies, their name turns small and grey with a skull beside it, so you can skip them at a glance.
 
 The title line shows your Divine Intervention: **Ready**, minutes left on the cooldown, or **No Symbol of Divinity** if you're out of reagents. Zoning into a dungeon or raid without one also warns you in chat.
 

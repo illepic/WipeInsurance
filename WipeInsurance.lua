@@ -6,7 +6,8 @@
 --   * Only a click or a key press can cast. Each row is a secure button the
 --     game casts from; the addon never casts or targets by itself.
 --   * Secure buttons can't change during combat. The list is built and sorted
---     out of combat (on every group change, and again when combat ends). In a
+--     out of combat (on every group change, when someone steps in or out of
+--     range, one last time as combat starts, and again when it ends). In a
 --     fight it stays as it was; only its look changes (dead, out of range).
 --   * Under the client's addon restrictions (boss fights, some maps) buffs and
 --     other values can be secret. Those are never compared; the last answer we
@@ -67,6 +68,7 @@ _G["BINDING_NAME_CLICK " .. WI.TOP_BUTTON .. ":LeftButton"] = L["Divine Interven
 -- later: one rebuild, however many of them came.
 
 local REFRESH = "WIPEINSURANCE_REFRESH"   -- our own message: "rebuild soon"
+local RESORT = "WIPEINSURANCE_RESORT"     -- our own message: "someone's range changed"
 
 -- A rebuild asked for during combat waits for it to end.
 local waiting = false
@@ -95,10 +97,12 @@ function WI:OnEnable()
     self:RegisterBucketEvent({ "GROUP_ROSTER_UPDATE", "ZONE_CHANGED_NEW_AREA", "SPELLS_CHANGED", "UNIT_CONNECTION" },
         0.2, "Refresh")
     self:RegisterBucketMessage(REFRESH, 0.2, "Refresh")
+    -- Someone stepped in or out of range (asked at most once a second, Panel.lua).
+    self:RegisterBucketMessage(RESORT, 0.2, "Resort")
     -- Divine Intervention's cooldown (asked after every cast) and its reagent: the title line.
     self:RegisterBucketEvent({ "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_DELAYED" }, 0.5, ns.Panel.Status)
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
-    self:RegisterEvent("PLAYER_REGEN_DISABLED", ns.Panel.Status)
+    self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self:RegisterEvent("PLAYER_REGEN_ENABLED")
     self:RegisterEvent("UNIT_AURA")
     self:RegisterEvent("UPDATE_BINDINGS", ns.Panel.Key)
@@ -123,6 +127,18 @@ function WI:RefreshSoon()
     self:SendMessage(REFRESH)
 end
 
+-- Sorts the list again because someone's range changed. Unlike Refresh, in
+-- combat it does nothing at all: the fading already shows who's out of range,
+-- and the list is sorted again after the fight.
+function WI:Resort()
+    if not InCombatLockdown() then self:Refresh() end
+end
+
+-- One new sort a moment later (Panel.lua asks, out of combat).
+function WI:SortSoon()
+    self:SendMessage(RESORT)
+end
+
 -- Whether a rebuild is waiting for combat to end (the header says so).
 function WI:Waiting()
     return waiting
@@ -133,7 +149,16 @@ function WI:PLAYER_ENTERING_WORLD()
     self:WarnSymbol()
 end
 
+-- Combat starts. The game still lets the list change inside this event, so
+-- it's sorted one last time by who's in range right now.
+function WI:PLAYER_REGEN_DISABLED()
+    self:Resort()
+    ns.Panel.Status()
+    ns.Panel.Pace(true)
+end
+
 function WI:PLAYER_REGEN_ENABLED()
+    ns.Panel.Pace(false)
     if waiting then self:Refresh() else ns.Panel.Status() end
 end
 

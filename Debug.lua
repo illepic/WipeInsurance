@@ -9,7 +9,8 @@
 --   /wi debug off       back to your real group
 -- The made-up people go through the same rules as a real group (Roster.Pick):
 -- classes, offline people, Soulstones. While they show, some of them die and
--- wander out of range now and then, so the fading and the skull can be seen.
+-- wander out of range now and then, so the fading, the dead look and the
+-- change of order can be seen.
 -- /wi debug lists the order and who was left out in chat.
 -- Made-up rows never cast anything.
 
@@ -37,9 +38,9 @@ local TESTS = {
 -- someone with a Soulstone. Each: name, class, has a Soulstone.
 local SAMPLE = {
     { "Bartholomeus Wintermantle", "PRIEST" },
-    { "Aldreth Morrow", "PALADIN" },
-    { "Tovak Emberfall", "SHAMAN" },
-    { "Ellowyn Brightwater", "DRUID" },
+    { "Anara Morrow", "PALADIN" },
+    { "Aurelia Ashford", "SHAMAN" },
+    { "Athena Dunmere", "DRUID" },
     { "Morvane Grimsby", "WARLOCK", true },
 }
 
@@ -52,13 +53,13 @@ local CLASS_ORDER = { "WARRIOR", "ROGUE", "MAGE", "PRIEST", "HUNTER", "WARLOCK",
 local CANT_REZ = { "WARRIOR", "ROGUE", "MAGE", "HUNTER" }
 
 -- The longest names WoW: Forever allows: 12 letters for the first name and 12
--- for the last. One of them is always on the first row (one has an accent,
--- which names may have).
+-- for the last. A new group's first row always gets one of them (one has an
+-- accent, which names may have).
 local LONGEST = { "Bartholomeus Wintermantle", "Maximilienne Wolfshammers", "Aurélianthea Stormwhisper" }
 
 -- First and last names, as WoW: Forever characters have.
 local NAMES = {
-    "Aldreth Morrow", "Bramwyn Ashford", "Caelis Dunmere", "Dornic Hale", "Ellowyn Brightwater",
+    "Anara Morrow", "Aurelia Ashford", "Athena Dunmere", "Dornic Hale", "Ellowyn Brightwater",
     "Faradel Quint", "Gorvash Ironhide", "Halric Venn", "Isolde Marrowind", "Jorvik Stonefield",
     "Kaelith Sunmantle", "Lunara Fenwick", "Mendrin Graves", "Nyssa Thornbury", "Orvald Kettering",
     "Pellan Rook", "Quillon Ashgrove", "Rhosyn Vale", "Sevrin Coldbrook", "Tovak Emberfall",
@@ -132,7 +133,7 @@ end
 local function show(t)
     shown, group, statusAt = t, t and makeGroup(t), 0
     if group then
-        -- The longest name WoW: Forever allows always sits on the first row.
+        -- The first row of a new group gets the longest name WoW: Forever allows.
         local first = ns.Roster.Pick(group)[1]
         if first then group[first.index].name = LONGEST[random(#LONGEST)] end
     end

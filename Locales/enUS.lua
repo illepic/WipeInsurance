@@ -19,7 +19,6 @@ L["%d min"] = true   -- Divine Intervention's cooldown left, in minutes
 
 -- A name's tooltip
 L["Resurrects with %s."] = true   -- the resurrect spell's name
-L["Rebirth: brings back one person, even in combat."] = true
 L["Has a Soulstone: comes back on their own."] = true
 L["Reincarnation: may come back on their own, if it's ready and they carry an Ankh."] = true
 L["A sample name. A click does nothing."] = true
