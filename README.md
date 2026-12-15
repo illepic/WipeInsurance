@@ -2,6 +2,8 @@
 
 For paladins. Shows who in your group can get everyone back up after a wipe. In combat, click a name to Divine Intervention them: they ride out the wipe, then rez the rest of you.
 
+Get it on [CurseForge](https://www.curseforge.com/wow/addons/wipeinsurance).
+
 ## The list
 
 Best pick on top:
@@ -66,6 +68,13 @@ People randomly die and wander out of range while it runs. Chat prints the order
 ## Daylight UI
 
 With [Daylight UI](https://daylightui.com), the list picks up its look: window, font, colors, icons. Turn off Daylight's Skins module and it goes back to its own look.
+
+## My other addons
+
+All on CurseForge:
+
+- [EmergencyAnnounce](https://www.curseforge.com/wow/addons/emergencyannounce): tells your group when you use a protective cooldown on someone or a defensive cooldown on yourself.
+- [CantHealAnnounce](https://www.curseforge.com/wow/addons/canthealannounce): for healers, tells your group when you can't heal and when you can again.
 
 ## Licence
 
